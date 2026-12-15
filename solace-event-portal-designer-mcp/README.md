@@ -27,7 +27,7 @@ By meeting developers where they are and eliminating context switching between t
 
 ## Prerequisites
 
-- **Python 3.10+** - Required to run the MCP server (includes `pip3`)
+- **Python 3.11+** - Required to run the MCP server (includes `pip3`)
 - **[uv](https://docs.astral.sh/uv/)** - Required if using `uvx` in your MCP client configuration (recommended). Not needed if using pip installation method.
 - **MCP Client** - Such as [Claude Desktop](https://claude.ai/download) or [Cline](https://github.com/cline/cline)
 - **Solace Cloud Account** - With access to Event Portal. [Sign up for free](https://console.solace.cloud/login/new-account)

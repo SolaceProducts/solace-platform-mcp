@@ -1,6 +1,7 @@
 import pytest
 from unittest.mock import Mock
-from fastmcp.server.openapi import OpenAPITool, HTTPRoute
+from fastmcp.server.providers.openapi import OpenAPITool
+from fastmcp.utilities.openapi import HTTPRoute, RequestBodyInfo
 
 from solace_event_portal_designer_mcp.server import customize_components
 
@@ -8,7 +9,7 @@ from solace_event_portal_designer_mcp.server import customize_components
 class TestCustomizeComponents:
 
     def test_removes_token_permissions_link(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = (
             "Get application domains<br><br>"
@@ -23,7 +24,7 @@ class TestCustomizeComponents:
         assert tool.description == "Get application domains"
 
     def test_removes_output_schema(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = {"type": "object", "properties": {}}
@@ -34,7 +35,7 @@ class TestCustomizeComponents:
         assert tool.output_schema is None
 
     def test_removes_readonly_fields(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -50,8 +51,34 @@ class TestCustomizeComponents:
         assert "id" not in tool.parameters["properties"]
         assert "name" in tool.parameters["properties"]
 
+    def test_removes_readonly_fields_flagged_only_in_request_body(self):
+        # fastmcp 3.x drops readOnly from the tool schema; the route's request body still has it
+        route = Mock(spec=HTTPRoute, request_body=RequestBodyInfo(content_schema={
+            "application/json;charset=UTF-8": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string", "readOnly": True},
+                    "name": {"type": "string"}
+                }
+            }
+        }))
+        tool = Mock(spec=OpenAPITool)
+        tool.description = "Some description"
+        tool.output_schema = None
+        tool.parameters = {
+            "properties": {
+                "id": {"type": "string"},
+                "name": {"type": "string"}
+            }
+        }
+
+        customize_components(route, tool)
+
+        assert "id" not in tool.parameters["properties"]
+        assert "name" in tool.parameters["properties"]
+
     def test_adds_optional_prefix_to_non_required_fields(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -69,7 +96,7 @@ class TestCustomizeComponents:
         assert tool.parameters["properties"]["displayName"]["description"] == "(Optional) Display name"
 
     def test_adds_range_to_numeric_fields(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -89,7 +116,7 @@ class TestCustomizeComponents:
         assert "(Range: 1 - 100)" in tool.parameters["properties"]["pageSize"]["description"]
 
     def test_removes_format_field(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -108,7 +135,7 @@ class TestCustomizeComponents:
         assert "format" not in tool.parameters["properties"]["email"]
 
     def test_does_not_modify_non_tool_components(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         resource = Mock()
         resource.description = "Original description"
 
@@ -117,7 +144,7 @@ class TestCustomizeComponents:
         assert resource.description == "Original description"
 
     def test_handles_optional_field_without_required_list(self):
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -133,7 +160,7 @@ class TestCustomizeComponents:
 
     def test_field_with_range_and_optional(self):
         """Test field that has both range and is optional"""
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -155,7 +182,7 @@ class TestCustomizeComponents:
 
     def test_empty_properties(self):
         """Test with empty properties dict"""
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -167,7 +194,7 @@ class TestCustomizeComponents:
 
     def test_field_without_description(self):
         """Test field that has no description"""
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -183,7 +210,7 @@ class TestCustomizeComponents:
 
     def test_range_with_float_values(self):
         """Test range formatting with float values"""
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -204,7 +231,7 @@ class TestCustomizeComponents:
 
     def test_description_without_token_permissions(self):
         """Test description that doesn't have Token Permissions link"""
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         original_desc = "Simple description without links"
         tool.description = original_desc
@@ -216,7 +243,7 @@ class TestCustomizeComponents:
 
     def test_multiple_readonly_fields_removed(self):
         """Test multiple readonly fields are all removed"""
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
@@ -238,7 +265,7 @@ class TestCustomizeComponents:
 
     def test_field_with_minimum_only(self):
         """Test field with only minimum, no maximum"""
-        route = Mock(spec=HTTPRoute)
+        route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
         tool.description = "Some description"
         tool.output_schema = None
