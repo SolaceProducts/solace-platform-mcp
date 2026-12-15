@@ -13,25 +13,32 @@ SPEC_PATH = os.path.join(
 )
 
 
+SNAPSHOT_PATH = os.path.join(os.path.dirname(__file__), "data", "tool_surface.json")
+
+with open(SPEC_PATH) as f:
+    SPEC = json.load(f)
+
+
+def find_operation(operation_id):
+    for path_item in SPEC["paths"].values():
+        for operation in path_item.values():
+            if isinstance(operation, dict) and operation.get("operationId") == operation_id:
+                return operation
+    raise KeyError(operation_id)
+
+
 def readonly_body_fields(operation_id):
     """Return the readOnly request-body properties the OpenAPI spec declares for an operation."""
-    with open(SPEC_PATH) as f:
-        spec = json.load(f)
-    schemas = spec["components"]["schemas"]
-    for path_item in spec["paths"].values():
-        for operation in path_item.values():
-            if not isinstance(operation, dict) or operation.get("operationId") != operation_id:
-                continue
-            fields = set()
-            for media in operation.get("requestBody", {}).get("content", {}).values():
-                schema = media.get("schema", {})
-                if "$ref" in schema:
-                    schema = schemas[schema["$ref"].split("/")[-1]]
-                for key, value in schema.get("properties", {}).items():
-                    if value.get("readOnly"):
-                        fields.add(key)
-            return fields
-    raise KeyError(operation_id)
+    schemas = SPEC["components"]["schemas"]
+    fields = set()
+    for media in find_operation(operation_id).get("requestBody", {}).get("content", {}).values():
+        schema = media.get("schema", {})
+        if "$ref" in schema:
+            schema = schemas[schema["$ref"].split("/")[-1]]
+        for key, value in schema.get("properties", {}).items():
+            if value.get("readOnly"):
+                fields.add(key)
+    return fields
 
 
 def make_server(requests):
@@ -58,6 +65,41 @@ async def test_create_and_update_tools_hide_readonly_fields():
         assert not leaked, f"{name} exposes readOnly fields {sorted(leaked)}"
         checked += 1
     assert checked > 0
+
+
+@pytest.mark.anyio
+async def test_tools_keep_their_path_parameters():
+    async with Client(make_server([])) as client:
+        tools = await client.list_tools()
+
+    checked = 0
+    for tool in tools:
+        required = set(tool.inputSchema.get("required", [])) & set(tool.inputSchema["properties"])
+        for param in find_operation(tool.name).get("parameters", []):
+            if param["in"] != "path":
+                continue
+            # fastmcp renames a path parameter to "<name>__path" when the request body has a property of the same name
+            assert {param["name"], f"{param['name']}__path"} & required, f"{tool.name} lost path parameter {param['name']}"
+            checked += 1
+    assert checked > 0
+
+
+@pytest.mark.anyio
+async def test_tool_surface_matches_snapshot():
+    """Guard the generated tools against changes in fastmcp: same tools, parameters and required parameters."""
+    async with Client(make_server([])) as client:
+        tools = await client.list_tools()
+    with open(SNAPSHOT_PATH) as f:
+        expected = json.load(f)
+
+    actual = {
+        tool.name: {
+            "properties": sorted(tool.inputSchema.get("properties", {})),
+            "required": sorted(tool.inputSchema.get("required", [])),
+        }
+        for tool in tools
+    }
+    assert actual == expected
 
 
 @pytest.mark.anyio
