@@ -27,7 +27,7 @@ By meeting developers where they are and eliminating context switching between t
 
 ## Prerequisites
 
-- **Python 3.10+** - Required to run the MCP server (includes `pip3`)
+- **Python 3.11+** - Required to run the MCP server (includes `pip3`). Version 0.2.0 dropped Python 3.10: on Python 3.10, `pip` and `uvx` don't fail, they quietly install 0.1.2 instead (see [Common Issues](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#common-issues))
 - **[uv](https://docs.astral.sh/uv/)** - Required if using `uvx` in your MCP client configuration (recommended). Not needed if using pip installation method.
 - **MCP Client** - Such as [Claude Desktop](https://claude.ai/download) or [Cline](https://github.com/cline/cline)
 - **Solace Cloud Account** - With access to Event Portal. [Sign up for free](https://console.solace.cloud/login/new-account)
@@ -170,6 +170,11 @@ After configuring your MCP client, verify the connection:
 **"Command not found" errors:**
 - Verify you have the [prerequisites](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#prerequisites) installed
 - If using pip install, run `which solace-ep-designer-mcp` to verify installation
+
+**Still running an old version after an upgrade:**
+- Version 0.2.0 and later require Python 3.11+. On Python 3.10, `pip` and `uvx` resolve to 0.1.2 without an error. Check `python3 --version`, and if your MCP client configuration passes `--python 3.10` (or an older interpreter) to `uvx`, change it to 3.11 or later
+- `uvx` caches the version it first downloaded. Pin the version in your configuration (`"--from", "solace-event-portal-designer-mcp@0.2.0"`) or add `"--refresh"` to the `uvx` arguments once to pick up the latest release
+- If using pip install, run `pip install -U solace-event-portal-designer-mcp` and check the result with `pip show solace-event-portal-designer-mcp`
 
 ## Development
 
