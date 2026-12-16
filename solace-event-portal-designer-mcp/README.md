@@ -8,26 +8,26 @@ By meeting developers where they are and eliminating context switching between t
 
 ## Table of Contents
 
-- [Prerequisites](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#prerequisites)
-- [Quick Start](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#quick-start)
-- [Installation](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#installation)
-  - [Recommended: No installation needed](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#recommended-no-installation-needed)
-  - [Alternative: Pre-install with pip](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#alternative-pre-install-with-pip)
-- [Configuration](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#configuration)
-  - [Multi-Region Support](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#multi-region-support)
-- [Environment Variables](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#environment-variables)
-- [Available Tools](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#available-tools)
-  - [Example Usage](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#example-usage)
-- [Troubleshooting](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#troubleshooting)
-  - [Verify your setup is working](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#verify-your-setup-is-working)
-  - [Common Issues](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#common-issues)
-- [Development](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#development)
-  - [Running Tests](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#running-tests)
-  - [Manual Testing](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#manual-testing)
+- [Prerequisites](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#prerequisites)
+- [Quick Start](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#quick-start)
+- [Installation](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#installation)
+  - [Recommended: No installation needed](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#recommended-no-installation-needed)
+  - [Alternative: Pre-install with pip](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#alternative-pre-install-with-pip)
+- [Configuration](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#configuration)
+  - [Multi-Region Support](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#multi-region-support)
+- [Environment Variables](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#environment-variables)
+- [Available Tools](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#available-tools)
+  - [Example Usage](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#example-usage)
+- [Troubleshooting](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#troubleshooting)
+  - [Verify your setup is working](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#verify-your-setup-is-working)
+  - [Common Issues](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#common-issues)
+- [Development](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#development)
+  - [Running Tests](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#running-tests)
+  - [Manual Testing](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#manual-testing)
 
 ## Prerequisites
 
-- **Python 3.10+** - Required to run the MCP server (includes `pip3`)
+- **Python 3.11+** - Required to run the MCP server (includes `pip3`). Version 0.2.0 dropped Python 3.10: on Python 3.10, `pip` and `uvx` don't fail, they quietly install 0.1.2 instead (see [Common Issues](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#common-issues))
 - **[uv](https://docs.astral.sh/uv/)** - Required if using `uvx` in your MCP client configuration (recommended). Not needed if using pip installation method.
 - **MCP Client** - Such as [Claude Desktop](https://claude.ai/download) or [Cline](https://github.com/cline/cline)
 - **Solace Cloud Account** - With access to Event Portal. [Sign up for free](https://console.solace.cloud/login/new-account)
@@ -81,7 +81,7 @@ If you use `uvx` in your MCP client configuration (as shown above), the package 
 pip install solace-event-portal-designer-mcp
 
 # Or install from Git
-pip install git+https://github.com/SolaceLabs/solace-platform-mcp.git#subdirectory=solace-event-portal-designer-mcp
+pip install git+https://github.com/SolaceProducts/solace-platform-mcp.git#subdirectory=solace-event-portal-designer-mcp
 ```
 
 Use this option if your MCP client doesn't support `uvx` or you prefer pre-installing. Then use `"command": "solace-ep-designer-mcp"` in your configuration instead of `uvx`.
@@ -164,12 +164,17 @@ After configuring your MCP client, verify the connection:
 - Check the token has appropriate permissions
 
 **"Connection refused" or timeout errors:**
-- Check if you're using the correct region via `SOLACE_API_BASE_URL` (see [Multi-Region Support](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#multi-region-support))
+- Check if you're using the correct region via `SOLACE_API_BASE_URL` (see [Multi-Region Support](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#multi-region-support))
 - Verify your network allows connections to `api.solace.cloud` (or your region's URL)
 
 **"Command not found" errors:**
-- Verify you have the [prerequisites](https://github.com/SolaceLabs/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#prerequisites) installed
+- Verify you have the [prerequisites](https://github.com/SolaceProducts/solace-platform-mcp/tree/main/solace-event-portal-designer-mcp#prerequisites) installed
 - If using pip install, run `which solace-ep-designer-mcp` to verify installation
+
+**Still running an old version after an upgrade:**
+- Version 0.2.0 and later require Python 3.11+. On Python 3.10, `pip` and `uvx` resolve to 0.1.2 without an error. Check `python3 --version`, and if your MCP client configuration passes `--python 3.10` (or an older interpreter) to `uvx`, change it to 3.11 or later
+- `uvx` caches the version it first downloaded. Pin the version in your configuration (`"--from", "solace-event-portal-designer-mcp@0.2.0"`) or add `"--refresh"` to the `uvx` arguments once to pick up the latest release
+- If using pip install, run `pip install -U solace-event-portal-designer-mcp` and check the result with `pip show solace-event-portal-designer-mcp`
 
 ## Development
 
@@ -177,7 +182,7 @@ This project uses [uv](https://docs.astral.sh/uv/getting-started/installation/) 
 
 ```bash
 # Clone repo
-git clone https://github.com/SolaceLabs/solace-platform-mcp.git
+git clone https://github.com/SolaceProducts/solace-platform-mcp.git
 cd solace-platform-mcp/solace-event-portal-designer-mcp
 
 # Install dependencies

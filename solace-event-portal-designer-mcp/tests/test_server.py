@@ -1,0 +1,111 @@
+import json
+import os
+
+import httpx
+import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
+
+from solace_event_portal_designer_mcp.server import create_server
+
+SPEC_PATH = os.path.join(
+    os.path.dirname(__file__), "..", "src", "solace_event_portal_designer_mcp", "data", "ep-designer.json"
+)
+
+
+SNAPSHOT_PATH = os.path.join(os.path.dirname(__file__), "data", "tool_surface.json")
+
+with open(SPEC_PATH) as f:
+    SPEC = json.load(f)
+
+
+def find_operation(operation_id):
+    for path_item in SPEC["paths"].values():
+        for operation in path_item.values():
+            if isinstance(operation, dict) and operation.get("operationId") == operation_id:
+                return operation
+    raise KeyError(operation_id)
+
+
+def readonly_body_fields(operation_id):
+    """Return the readOnly request-body properties the OpenAPI spec declares for an operation."""
+    schemas = SPEC["components"]["schemas"]
+    fields = set()
+    for media in find_operation(operation_id).get("requestBody", {}).get("content", {}).values():
+        schema = media.get("schema", {})
+        if "$ref" in schema:
+            schema = schemas[schema["$ref"].split("/")[-1]]
+        for key, value in schema.get("properties", {}).items():
+            if value.get("readOnly"):
+                fields.add(key)
+    return fields
+
+
+def make_server(requests):
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json={"data": {}})
+
+    client = httpx.AsyncClient(base_url="https://api.example.com", transport=httpx.MockTransport(handler))
+    return create_server(client)
+
+
+@pytest.mark.anyio
+async def test_create_and_update_tools_hide_readonly_fields():
+    async with Client(make_server([])) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+
+    checked = 0
+    for name, tool in tools.items():
+        if not name.startswith(("create", "update")):
+            continue
+        readonly = readonly_body_fields(name)
+        assert readonly, f"{name} has no readOnly fields in the spec"
+        leaked = readonly & set(tool.inputSchema["properties"])
+        assert not leaked, f"{name} exposes readOnly fields {sorted(leaked)}"
+        checked += 1
+    assert checked > 0
+
+
+@pytest.mark.anyio
+async def test_tools_keep_their_path_parameters():
+    async with Client(make_server([])) as client:
+        tools = await client.list_tools()
+
+    checked = 0
+    for tool in tools:
+        required = set(tool.inputSchema.get("required", [])) & set(tool.inputSchema["properties"])
+        for param in find_operation(tool.name).get("parameters", []):
+            if param["in"] != "path":
+                continue
+            # fastmcp renames a path parameter to "<name>__path" when the request body has a property of the same name
+            assert {param["name"], f"{param['name']}__path"} & required, f"{tool.name} lost path parameter {param['name']}"
+            checked += 1
+    assert checked > 0
+
+
+@pytest.mark.anyio
+async def test_tool_surface_matches_snapshot():
+    """Guard the generated tools against changes in fastmcp: same tools, parameters and required parameters."""
+    async with Client(make_server([])) as client:
+        tools = await client.list_tools()
+    with open(SNAPSHOT_PATH) as f:
+        expected = json.load(f)
+
+    actual = {
+        tool.name: {
+            "properties": sorted(tool.inputSchema.get("properties", {})),
+            "required": sorted(tool.inputSchema.get("required", [])),
+        }
+        for tool in tools
+    }
+    assert actual == expected
+
+
+@pytest.mark.anyio
+async def test_path_parameter_cannot_escape_the_route():
+    requests = []
+    async with Client(make_server(requests)) as client:
+        with pytest.raises(ToolError):
+            await client.call_tool("getApplication", {"id": "../../../other/endpoint"})
+    assert all(request.url.path.startswith("/api/v2/architecture/") for request in requests)

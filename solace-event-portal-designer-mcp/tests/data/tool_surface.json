@@ -1,0 +1,454 @@
+{
+  "createApplication": {
+    "properties": [
+      "applicationDomainId",
+      "applicationType",
+      "brokerType",
+      "customAttributes",
+      "name",
+      "type"
+    ],
+    "required": [
+      "applicationDomainId",
+      "applicationType",
+      "brokerType",
+      "name"
+    ]
+  },
+  "createApplicationDomain": {
+    "properties": [
+      "customAttributes",
+      "deletionProtected",
+      "description",
+      "name",
+      "nonDraftDescriptionsEditable",
+      "topicDomainEnforcementEnabled",
+      "type",
+      "uniqueTopicAddressEnforcementEnabled"
+    ],
+    "required": [
+      "name"
+    ]
+  },
+  "createApplicationVersion": {
+    "properties": [
+      "applicationId",
+      "customAttributes",
+      "declaredConsumedEventVersionIds",
+      "declaredEventApiProductVersionIds",
+      "declaredProducedEventVersionIds",
+      "description",
+      "displayName",
+      "endOfLifeDate",
+      "inboundApplicationVersionAssociations",
+      "outboundApplicationVersionAssociations",
+      "type",
+      "validationMessages",
+      "version"
+    ],
+    "required": [
+      "applicationId",
+      "version"
+    ]
+  },
+  "createEvent": {
+    "properties": [
+      "applicationDomainId",
+      "customAttributes",
+      "name",
+      "requiresApproval",
+      "shared"
+    ],
+    "required": [
+      "applicationDomainId",
+      "name"
+    ]
+  },
+  "createEventVersion": {
+    "properties": [
+      "customAttributes",
+      "deliveryDescriptor",
+      "description",
+      "displayName",
+      "endOfLifeDate",
+      "eventId",
+      "schemaPrimitiveType",
+      "schemaVersionId",
+      "type",
+      "validationMessages",
+      "version"
+    ],
+    "required": [
+      "eventId",
+      "version"
+    ]
+  },
+  "createSchema": {
+    "properties": [
+      "applicationDomainId",
+      "customAttributes",
+      "name",
+      "schemaType",
+      "shared"
+    ],
+    "required": [
+      "applicationDomainId",
+      "name",
+      "schemaType"
+    ]
+  },
+  "createSchemaVersion": {
+    "properties": [
+      "content",
+      "customAttributes",
+      "description",
+      "displayName",
+      "endOfLifeDate",
+      "schemaId",
+      "schemaVersionReferences",
+      "version"
+    ],
+    "required": [
+      "schemaId",
+      "version"
+    ]
+  },
+  "deleteApplication": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "deleteApplicationDomain": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "deleteApplicationVersion": {
+    "properties": [
+      "versionId"
+    ],
+    "required": [
+      "versionId"
+    ]
+  },
+  "deleteEvent": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "deleteEventVersion": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "deleteSchema": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "deleteSchemaVersion": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getApplication": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getApplicationDomain": {
+    "properties": [
+      "id",
+      "include"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getApplicationDomains": {
+    "properties": [
+      "ids",
+      "include",
+      "name",
+      "pageNumber",
+      "pageSize"
+    ],
+    "required": []
+  },
+  "getApplicationVersion": {
+    "properties": [
+      "versionId"
+    ],
+    "required": [
+      "versionId"
+    ]
+  },
+  "getApplicationVersions": {
+    "properties": [
+      "applicationIds",
+      "ids",
+      "messagingServiceIds",
+      "pageNumber",
+      "pageSize",
+      "stateIds"
+    ],
+    "required": []
+  },
+  "getApplications": {
+    "properties": [
+      "applicationDomainId",
+      "applicationType",
+      "customAttributes",
+      "ids",
+      "name",
+      "pageNumber",
+      "pageSize",
+      "sort"
+    ],
+    "required": []
+  },
+  "getAsyncApiForApplicationVersion": {
+    "properties": [
+      "applicationVersionId",
+      "asyncApiVersion",
+      "contextId",
+      "contextType",
+      "environmentOptions",
+      "expand",
+      "format",
+      "includedExtensions",
+      "messagingServiceId",
+      "showVersioning"
+    ],
+    "required": [
+      "applicationVersionId"
+    ]
+  },
+  "getEvent": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getEventVersion": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getEventVersions": {
+    "properties": [
+      "customAttributes",
+      "eventIds",
+      "ids",
+      "messagingServiceIds",
+      "pageNumber",
+      "pageSize",
+      "stateIds"
+    ],
+    "required": []
+  },
+  "getEvents": {
+    "properties": [
+      "applicationDomainId",
+      "applicationDomainIds",
+      "brokerType",
+      "customAttributes",
+      "ids",
+      "name",
+      "pageNumber",
+      "pageSize",
+      "shared",
+      "sort"
+    ],
+    "required": []
+  },
+  "getSchema": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getSchemaVersions": {
+    "properties": [
+      "customAttributes",
+      "ids",
+      "pageNumber",
+      "pageSize",
+      "schemaIds"
+    ],
+    "required": []
+  },
+  "getSchemas": {
+    "properties": [
+      "applicationDomainId",
+      "applicationDomainIds",
+      "customAttributes",
+      "ids",
+      "name",
+      "pageNumber",
+      "pageSize",
+      "schemaType",
+      "shared",
+      "sort"
+    ],
+    "required": []
+  },
+  "updateApplication": {
+    "properties": [
+      "applicationDomainId",
+      "applicationType",
+      "brokerType",
+      "customAttributes",
+      "id__path",
+      "name",
+      "type"
+    ],
+    "required": [
+      "applicationDomainId",
+      "applicationType",
+      "brokerType",
+      "id__path",
+      "name"
+    ]
+  },
+  "updateApplicationDomain": {
+    "properties": [
+      "customAttributes",
+      "deletionProtected",
+      "description",
+      "id__path",
+      "name",
+      "nonDraftDescriptionsEditable",
+      "topicDomainEnforcementEnabled",
+      "type",
+      "uniqueTopicAddressEnforcementEnabled"
+    ],
+    "required": [
+      "id__path",
+      "name"
+    ]
+  },
+  "updateApplicationVersion": {
+    "properties": [
+      "applicationId",
+      "customAttributes",
+      "declaredConsumedEventVersionIds",
+      "declaredEventApiProductVersionIds",
+      "declaredProducedEventVersionIds",
+      "description",
+      "displayName",
+      "endOfLifeDate",
+      "inboundApplicationVersionAssociations",
+      "include",
+      "outboundApplicationVersionAssociations",
+      "relationsBrokerType",
+      "type",
+      "validationMessages",
+      "version",
+      "versionId"
+    ],
+    "required": [
+      "applicationId",
+      "version",
+      "versionId"
+    ]
+  },
+  "updateEvent": {
+    "properties": [
+      "applicationDomainId",
+      "customAttributes",
+      "id__path",
+      "name",
+      "requiresApproval",
+      "shared"
+    ],
+    "required": [
+      "applicationDomainId",
+      "id__path",
+      "name"
+    ]
+  },
+  "updateEventVersion": {
+    "properties": [
+      "customAttributes",
+      "deliveryDescriptor",
+      "description",
+      "displayName",
+      "endOfLifeDate",
+      "eventId",
+      "id__path",
+      "schemaPrimitiveType",
+      "schemaVersionId",
+      "type",
+      "validationMessages",
+      "version"
+    ],
+    "required": [
+      "eventId",
+      "id__path",
+      "version"
+    ]
+  },
+  "updateSchema": {
+    "properties": [
+      "applicationDomainId",
+      "customAttributes",
+      "id__path",
+      "name",
+      "schemaType",
+      "shared"
+    ],
+    "required": [
+      "applicationDomainId",
+      "id__path",
+      "name",
+      "schemaType"
+    ]
+  },
+  "updateSchemaVersion": {
+    "properties": [
+      "content",
+      "customAttributes",
+      "description",
+      "displayName",
+      "endOfLifeDate",
+      "id__path",
+      "schemaId",
+      "schemaVersionReferences",
+      "version"
+    ],
+    "required": [
+      "id__path",
+      "schemaId",
+      "version"
+    ]
+  }
+}

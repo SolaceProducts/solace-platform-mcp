@@ -2,14 +2,14 @@ import httpx
 import json
 import logging
 from fastmcp import FastMCP
-from fastmcp.server.openapi import (
+from fastmcp.server.providers.openapi import (
     RouteMap,
     MCPType,
     OpenAPITool,
-    HTTPRoute,
     OpenAPIResource,
     OpenAPIResourceTemplate
 )
+from fastmcp.utilities.openapi import HTTPRoute
 from fastmcp.client.auth import BearerAuth
 import os
 import sys
@@ -26,9 +26,16 @@ def customize_components(
         component.description = component.description.split("<br><br><a href=\"https://api.solace.dev/cloud/reference/authentication\">Token Permissions</a>")[0]
         # Disable any kind of output validation, we will return whatever is returned by the API
         component.output_schema = None
+        # fastmcp 3.x drops readOnly from the generated tool schema, so read it from the route's request body
+        readOnlyKeys = set()
+        if route.request_body:
+            for schema in route.request_body.content_schema.values():
+                for key, value in schema.get("properties", {}).items():
+                    if isinstance(value, dict) and value.get("readOnly"):
+                        readOnlyKeys.add(key)
         toDelete = []
         for key, value in component.parameters["properties"].items():
-            if "readOnly" in value and value["readOnly"]:
+            if key in readOnlyKeys or value.get("readOnly"):
                 # If the key is readOnly, we don't want to include it in the parameters
                 toDelete.append(key)
                 continue
@@ -72,7 +79,21 @@ def main():
     client.headers.update(headers_for_tracability)
     logger.debug("HTTP client configured with authentication and custom headers")
 
+    mcp = create_server(client)
 
+    try:
+        logger.info("Starting MCP server...")
+        # fastmcp 3.x checks PyPI for a newer fastmcp release when it shows the banner
+        mcp.run(show_banner=False)
+    except KeyboardInterrupt:
+        logger.info("Server stopped by user")
+        sys.exit(0)
+    except Exception as e:
+        logger.exception(f"Fatal error running MCP server: {e}")
+        sys.exit(1)
+
+
+def create_server(client: httpx.AsyncClient) -> FastMCP:
     # Load your OpenAPI spec
     spec_path = os.path.join(os.path.dirname(__file__), "data", "ep-designer.json")
     logger.debug(f"Loading OpenAPI specification from {spec_path}")
@@ -119,16 +140,7 @@ def main():
         ],
         mcp_component_fn=customize_components,
     )
-
-    try:
-        logger.info("Starting MCP server...")
-        mcp.run()
-    except KeyboardInterrupt:
-        logger.info("Server stopped by user")
-        sys.exit(0)
-    except Exception as e:
-        logger.exception(f"Fatal error running MCP server: {e}")
-        sys.exit(1)
+    return mcp
 
 if __name__ == "__main__":
     main()
