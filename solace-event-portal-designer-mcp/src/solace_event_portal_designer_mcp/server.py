@@ -83,7 +83,8 @@ def main():
 
     try:
         logger.info("Starting MCP server...")
-        mcp.run()
+        # fastmcp 3.x checks PyPI for a newer fastmcp release when it shows the banner
+        mcp.run(show_banner=False)
     except KeyboardInterrupt:
         logger.info("Server stopped by user")
         sys.exit(0)
