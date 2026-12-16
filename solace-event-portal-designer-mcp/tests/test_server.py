@@ -6,7 +6,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from solace_event_portal_designer_mcp.server import create_server
+from solace_event_portal_designer_mcp.server import TOOL_NAMES, create_server
 
 SPEC_PATH = os.path.join(
     os.path.dirname(__file__), "..", "src", "solace_event_portal_designer_mcp", "data", "ep-designer.json"
@@ -19,7 +19,12 @@ with open(SPEC_PATH) as f:
     SPEC = json.load(f)
 
 
-def find_operation(operation_id):
+OPERATION_IDS = {tool: operation for operation, tool in TOOL_NAMES.items()}
+
+
+def find_operation(name):
+    """Return the spec operation behind a tool (tool name = operationId unless renamed in TOOL_NAMES)."""
+    operation_id = OPERATION_IDS.get(name, name)
     for path_item in SPEC["paths"].values():
         for operation in path_item.values():
             if isinstance(operation, dict) and operation.get("operationId") == operation_id:
@@ -125,3 +130,12 @@ async def test_path_parameter_cannot_escape_the_route():
         with pytest.raises(ToolError):
             await client.call_tool("getApplication", {"id": "../../../other/endpoint"})
     assert all(request.url.path.startswith("/api/v2/architecture/") for request in requests)
+
+
+@pytest.mark.anyio
+async def test_asyncapi_tool_uses_the_exports_endpoint():
+    """GET /applicationVersions/{id}/asyncApi was removed from the API; the tool keeps its name but calls /exports/asyncApi."""
+    requests = []
+    async with Client(make_server(requests)) as client:
+        await client.call_tool("getAsyncApiForApplicationVersion", {"applicationVersionId": "abc123", "format": "json"})
+    assert [request.url.path for request in requests] == ["/api/v2/architecture/applicationVersions/abc123/exports/asyncApi"]

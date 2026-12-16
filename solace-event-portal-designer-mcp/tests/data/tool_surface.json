@@ -278,12 +278,10 @@
       "asyncApiVersion",
       "contextId",
       "contextType",
-      "environmentOptions",
       "expand",
       "format",
       "includedExtensions",
-      "messagingServiceId",
-      "showVersioning"
+      "namingStrategies"
     ],
     "required": [
       "applicationVersionId"

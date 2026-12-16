@@ -16,6 +16,11 @@ import sys
 
 logger = logging.getLogger(__name__)
 
+# Tools whose name differs from the operationId in the OpenAPI spec.
+# The API removed GET /applicationVersions/{applicationVersionId}/asyncApi; /exports/asyncApi replaces it under a new operationId.
+# Keep the tool name existing clients already use.
+TOOL_NAMES = {"getCompleteAsyncApiForApplicationVersion": "getAsyncApiForApplicationVersion"}
+
 # We need to customize the description of each component. We want to remove all information after the "Token Permissions" link.
 def customize_components(
     route: HTTPRoute, 
@@ -162,7 +167,7 @@ def create_server(client: httpx.AsyncClient) -> FastMCP:
             RouteMap(pattern=r"^/api/v2/architecture/applicationDomains(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/applications(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/applicationVersions(/\{versionId\})?$", mcp_type=MCPType.TOOL),
-            RouteMap(pattern=r"^/api/v2/architecture/applicationVersions/\{applicationVersionId\}/asyncApi$", mcp_type=MCPType.TOOL),
+            RouteMap(pattern=r"^/api/v2/architecture/applicationVersions/\{applicationVersionId\}/exports/asyncApi$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/events(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/eventVersions(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/schemaVersions(/\{id\}|/\{versionId\})?$", mcp_type=MCPType.TOOL),
@@ -171,6 +176,7 @@ def create_server(client: httpx.AsyncClient) -> FastMCP:
             RouteMap(pattern=r"^/api/v2/architecture/designer/configuration/solaceQueues(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(mcp_type=MCPType.EXCLUDE)
         ],
+        mcp_names=TOOL_NAMES,
         mcp_component_fn=customize_components,
     )
     return mcp
