@@ -77,6 +77,54 @@ class TestCustomizeComponents:
         assert "id" not in tool.parameters["properties"]
         assert "name" in tool.parameters["properties"]
 
+    def test_removes_nested_readonly_fields(self):
+        # readOnly fields inside nested objects and array items, referenced through $defs
+        route = Mock(spec=HTTPRoute, request_body=RequestBodyInfo(content_schema={
+            "application/json": {
+                "type": "object",
+                "properties": {
+                    "subscriptions": {"type": "array", "items": {"$ref": "#/$defs/Subscription"}},
+                    "descriptor": {"$ref": "#/$defs/Descriptor"},
+                }
+            }
+        }), request_schemas={
+            "Subscription": {"properties": {
+                "id": {"type": "string", "readOnly": True},
+                "value": {"type": "string"},
+                "attracted": {"type": "array", "items": {"type": "string"}, "readOnly": True},
+            }},
+            "Descriptor": {"properties": {
+                "createdBy": {"type": "string", "readOnly": True},
+                "brokerType": {"type": "string"},
+            }},
+        })
+        tool = Mock(spec=OpenAPITool)
+        tool.description = "Some description"
+        tool.output_schema = None
+        tool.parameters = {
+            "properties": {
+                "subscriptions": {"type": "array", "items": {"$ref": "#/$defs/Subscription"}},
+                "descriptor": {"$ref": "#/$defs/Descriptor"},
+            },
+            "$defs": {
+                "Subscription": {"properties": {
+                    "id": {"type": "string"},
+                    "value": {"type": "string"},
+                    "attracted": {"type": "array", "items": {"type": "string"}},
+                }, "required": ["id", "value"]},
+                "Descriptor": {"properties": {
+                    "createdBy": {"type": "string"},
+                    "brokerType": {"type": "string"},
+                }},
+            },
+        }
+
+        customize_components(route, tool)
+
+        assert tool.parameters["$defs"]["Subscription"]["properties"].keys() == {"value"}
+        assert tool.parameters["$defs"]["Subscription"]["required"] == ["value"]
+        assert tool.parameters["$defs"]["Descriptor"]["properties"].keys() == {"brokerType"}
+
     def test_adds_optional_prefix_to_non_required_fields(self):
         route = Mock(spec=HTTPRoute, request_body=None)
         tool = Mock(spec=OpenAPITool)
