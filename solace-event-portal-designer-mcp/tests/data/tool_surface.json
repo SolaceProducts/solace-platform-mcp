@@ -51,6 +51,19 @@
       "version"
     ]
   },
+  "createConsumer": {
+    "properties": [
+      "applicationVersionId",
+      "brokerType",
+      "consumerType",
+      "name",
+      "subscriptions",
+      "type"
+    ],
+    "required": [
+      "applicationVersionId"
+    ]
+  },
   "createEvent": {
     "properties": [
       "applicationDomainId",
@@ -113,6 +126,21 @@
       "version"
     ]
   },
+  "createSolaceQueueConfiguration": {
+    "properties": [
+      "contextId",
+      "contextType",
+      "entityId",
+      "templateId",
+      "type",
+      "value",
+      "workInProgress"
+    ],
+    "required": [
+      "contextId",
+      "entityId"
+    ]
+  },
   "deleteApplication": {
     "properties": [
       "id"
@@ -135,6 +163,14 @@
     ],
     "required": [
       "versionId"
+    ]
+  },
+  "deleteConsumer": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
     ]
   },
   "deleteEvent": {
@@ -162,6 +198,14 @@
     ]
   },
   "deleteSchemaVersion": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "deleteSolaceQueueConfiguration": {
     "properties": [
       "id"
     ],
@@ -234,16 +278,31 @@
       "asyncApiVersion",
       "contextId",
       "contextType",
-      "environmentOptions",
       "expand",
       "format",
       "includedExtensions",
-      "messagingServiceId",
-      "showVersioning"
+      "namingStrategies"
     ],
     "required": [
       "applicationVersionId"
     ]
+  },
+  "getConsumer": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getConsumers": {
+    "properties": [
+      "applicationVersionIds",
+      "ids",
+      "pageNumber",
+      "pageSize"
+    ],
+    "required": []
   },
   "getEvent": {
     "properties": [
@@ -296,6 +355,14 @@
       "id"
     ]
   },
+  "getSchemaVersion": {
+    "properties": [
+      "versionId"
+    ],
+    "required": [
+      "versionId"
+    ]
+  },
   "getSchemaVersions": {
     "properties": [
       "customAttributes",
@@ -317,6 +384,25 @@
       "pageSize",
       "schemaType",
       "shared",
+      "sort"
+    ],
+    "required": []
+  },
+  "getSolaceQueueConfiguration": {
+    "properties": [
+      "id"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "getSolaceQueueConfigurations": {
+    "properties": [
+      "entityIds",
+      "eventBrokerIds",
+      "ids",
+      "pageNumber",
+      "pageSize",
       "sort"
     ],
     "required": []
@@ -379,6 +465,21 @@
       "applicationId",
       "version",
       "versionId"
+    ]
+  },
+  "updateConsumer": {
+    "properties": [
+      "applicationVersionId",
+      "brokerType",
+      "consumerType",
+      "id__path",
+      "name",
+      "subscriptions",
+      "type"
+    ],
+    "required": [
+      "applicationVersionId",
+      "id__path"
     ]
   },
   "updateEvent": {

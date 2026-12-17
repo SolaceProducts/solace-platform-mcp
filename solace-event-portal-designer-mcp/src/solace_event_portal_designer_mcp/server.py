@@ -16,6 +16,11 @@ import sys
 
 logger = logging.getLogger(__name__)
 
+# Tools whose name differs from the operationId in the OpenAPI spec.
+# The API removed GET /applicationVersions/{applicationVersionId}/asyncApi; /exports/asyncApi replaces it under a new operationId.
+# Keep the tool name existing clients already use.
+TOOL_NAMES = {"getCompleteAsyncApiForApplicationVersion": "getAsyncApiForApplicationVersion"}
+
 # We need to customize the description of each component. We want to remove all information after the "Token Permissions" link.
 def customize_components(
     route: HTTPRoute, 
@@ -51,6 +56,39 @@ def customize_components(
                 del value["format"]
         for key in toDelete:
             del component.parameters["properties"][key]
+        # Nested objects and array items have readOnly fields too (e.g. subscriptions[].id)
+        if route.request_body and isinstance(getattr(route, "request_schemas", None), dict):
+            for schema in route.request_body.content_schema.values():
+                remove_read_only(component.parameters, schema, component.parameters.get("$defs", {}), route.request_schemas, set())
+
+
+def resolve_ref(schema, definitions):
+    """Follow a local "#/$defs/<name>" reference."""
+    while isinstance(schema, dict) and "$ref" in schema:
+        schema = definitions.get(schema["$ref"].split("/")[-1], {})
+    return schema
+
+
+def remove_read_only(tool_schema, body_schema, tool_definitions, body_definitions, visited):
+    """Remove the properties the request body marks readOnly from a tool schema, at any depth."""
+    tool_schema = resolve_ref(tool_schema, tool_definitions)
+    body_schema = resolve_ref(body_schema, body_definitions)
+    if not isinstance(tool_schema, dict) or not isinstance(body_schema, dict) or id(tool_schema) in visited:
+        return
+    visited.add(id(tool_schema))
+    if "items" in tool_schema and "items" in body_schema:
+        remove_read_only(tool_schema["items"], body_schema["items"], tool_definitions, body_definitions, visited)
+    body_properties = body_schema.get("properties", {})
+    for key in list(tool_schema.get("properties", {})):
+        body_property = body_properties.get(key)
+        if not isinstance(body_property, dict):
+            continue
+        if body_property.get("readOnly") or resolve_ref(body_property, body_definitions).get("readOnly"):
+            del tool_schema["properties"][key]
+            if key in tool_schema.get("required", []):
+                tool_schema["required"].remove(key)
+        else:
+            remove_read_only(tool_schema["properties"][key], body_property, tool_definitions, body_definitions, visited)
 
 
 def main():
@@ -129,13 +167,16 @@ def create_server(client: httpx.AsyncClient) -> FastMCP:
             RouteMap(pattern=r"^/api/v2/architecture/applicationDomains(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/applications(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/applicationVersions(/\{versionId\})?$", mcp_type=MCPType.TOOL),
-            RouteMap(pattern=r"^/api/v2/architecture/applicationVersions/\{applicationVersionId\}/asyncApi$", mcp_type=MCPType.TOOL),
+            RouteMap(pattern=r"^/api/v2/architecture/applicationVersions/\{applicationVersionId\}/exports/asyncApi$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/events(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/eventVersions(/\{id\})?$", mcp_type=MCPType.TOOL),
-            RouteMap(pattern=r"^/api/v2/architecture/schemaVersions(/\{id\})?$", mcp_type=MCPType.TOOL),
+            RouteMap(pattern=r"^/api/v2/architecture/schemaVersions(/\{id\}|/\{versionId\})?$", mcp_type=MCPType.TOOL),
             RouteMap(pattern=r"^/api/v2/architecture/schemas(/\{id\})?$", mcp_type=MCPType.TOOL),
+            RouteMap(pattern=r"^/api/v2/architecture/consumers(/\{id\})?$", mcp_type=MCPType.TOOL),
+            RouteMap(pattern=r"^/api/v2/architecture/designer/configuration/solaceQueues(/\{id\})?$", mcp_type=MCPType.TOOL),
             RouteMap(mcp_type=MCPType.EXCLUDE)
         ],
+        mcp_names=TOOL_NAMES,
         mcp_component_fn=customize_components,
     )
     return mcp

@@ -136,6 +136,8 @@ This server provides a comprehensive set of tools for full CRUD operations on So
 - **Applications** - Manage applications and their versions
 - **Events** - Manage events and their versions
 - **Schemas** - Manage schemas and their versions
+- **Consumers** - Create, read, update, delete, and list the consumers (queues and their subscriptions) of an application version
+- **Solace Queue Configurations** - Create, read, delete, and list the queue configuration of a consumer on an event broker. Creating one needs the event broker's ID (`contextId`), which this server cannot look up: get it from Event Portal or Solace Cloud. The configuration `value` follows the Solace queue settings schema and needs at least `queueName`, for example `{"queueName": "orders", "accessType": "exclusive"}`
 - **AsyncAPI Export** - Generate AsyncAPI specifications from application versions
 
 ### Example Usage
@@ -145,6 +147,7 @@ Use your AI assistant to:
 - "Create a new schema for order events"
 - "Export an AsyncAPI spec for application version X"
 - "Show me all applications that publish the OrderCreated event"
+- "Add a consumer to OrderService 1.0.0 that subscribes to orders/>"
 
 ## Troubleshooting
 
