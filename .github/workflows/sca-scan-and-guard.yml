@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   sca_scan:
-    uses: SolaceDev/solace-public-workflows/.github/workflows/sca-scan-and-guard.yaml@fc6b754ed479d41f34a392c39d23b9853e130cbb # main
+    uses: SolaceDev/solace-public-workflows/.github/workflows/sca-scan-and-guard.yaml@3c1e50a33a95de065aff09248f00dacedfa40296 # main
     with:
       setup_actions: '["setup-uv"]'
     secrets:
@@ -38,13 +38,13 @@ jobs:
       packages: read
     steps:
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.MANIFEST_AWS_ROLE }}
           aws-region: us-east-1
 
       - name: Update solace-cloud-manifest
-        uses: SolaceDev/solace-public-workflows/.github/actions/cicd-helper@3cb03730e52b4b0337e9a3b50a4f1ed74d44bb3c # main
+        uses: SolaceDev/solace-public-workflows/.github/actions/cicd-helper@3c1e50a33a95de065aff09248f00dacedfa40296 # main
         with:
           rc_step: add_item_from_json_to_dynamodb_table
           ddb_table_name: solace-cloud-manifest
